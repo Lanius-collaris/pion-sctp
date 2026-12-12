@@ -397,7 +397,7 @@ func (frcc *FRCC) startProbe(rtt time.Duration, now time.Time, slotMinRTT time.D
 
 	frcc.CWND += pr.Excess
 	frcc.updatePacingRate(rtt, true)
-	//log.Printf("start probe, cwnd %d, now %v", frcc.CWND, now)
+	log.Printf("start probe, cwnd %d, now %v", frcc.CWND, now)
 }
 func (frcc *FRCC) updateCwndDrain(rtt time.Duration, ackedBytes uint32) {
 	param := frcc.Param
@@ -461,21 +461,21 @@ func (frcc *FRCC) updateProbeState(rtt time.Duration, now time.Time) {
 				probe.SentBeforeMeasure = probe.BytesSent
 				probe.FirstTime = now
 			}
-			//log.Printf("set InflightMatchBytes, now %v", now)
+			log.Printf("set InflightMatchBytes, now %v", now)
 		}
 	} else if probe.SentBeforeMeasure == 0 {
 		if probe.BytesAcked >= probe.InflightMatchBytes {
 			if !param.ProbeWaitInMaxRTTs || now.Sub(waitUntil) >= 0 {
 				probe.SentBeforeMeasure = probe.BytesSent
 				probe.FirstTime = now
-				//log.Printf("set SentBeforeMeasure, now %v", now)
+				log.Printf("set SentBeforeMeasure, now %v", now)
 			}
 		}
 	} else if !probe.AllSent {
 		sendEndTime := probe.FirstTime.Add(probeDuration)
 		if sendEndTime.Sub(now) <= 0 {
 			probe.AllSent = true
-			//log.Printf("set AllSent, now %v", now)
+			log.Printf("set AllSent, now %v", now)
 		}
 	}
 }
@@ -499,7 +499,7 @@ func (frcc *FRCC) updateCwnd(rtt time.Duration) {
 
 	targetCwnd := float32(0.0)
 	targetFlowCount := frcc.getTargetFlowCount()
-	//log.Printf("minExcessDelayUs %v, bwEstimate %v, round.MaxRate %v, flowCountBelief %v, targetFlowCount %v", minExcessDelayUs, bwEstimate, round.MaxRate, flowCountBelief, targetFlowCount)
+	log.Printf("minExcessDelayUs %v, bwEstimate %v, round.MaxRate %v, flowCountBelief %v, targetFlowCount %v", minExcessDelayUs, bwEstimate, round.MaxRate, flowCountBelief, targetFlowCount)
 	// 1/256 = 0.00390625
 	if targetFlowCount < 0.00390625 || round.MaxRate == 0 {
 		targetCwnd = prevCwnd * param.CwndClampHi
@@ -572,7 +572,7 @@ func (frcc *FRCC) slowStart(now time.Time, rtt time.Duration, ackedBytes uint32)
 			frcc.SSDone = true
 			frcc.resetRoundState()
 			frcc.startNewSlot(now)
-			//log.Printf("slow start done, now %v", now)
+			log.Printf("slow start done, now %v", now)
 		} // ss end initiated but not yet ended. do nothing.
 	}
 }
